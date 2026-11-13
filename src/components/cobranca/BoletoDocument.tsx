@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import aspomLogo from '@/assets/aspom-logo.png';
 import { ITAU_BENEFICIARIO, BoletoNumbers } from '@/lib/boletoItau';
 import { BoletoBarcode } from './BoletoBarcode';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatCurrency, formatDate, maskDocument } from '@/lib/format';
 
 export interface BoletoItem {
   id: string;
