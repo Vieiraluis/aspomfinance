@@ -38,6 +38,17 @@ export function formatDocument(doc: string): string {
   return doc;
 }
 
+export function maskDocument(doc: string): string {
+  const cleaned = (doc || '').replace(/\D/g, '');
+  if (cleaned.length === 11) {
+    return `${cleaned.slice(0, 3)}.***.***-${cleaned.slice(9)}`;
+  }
+  if (cleaned.length === 14) {
+    return `${cleaned.slice(0, 2)}.***.***/${cleaned.slice(8, 12)}-**`;
+  }
+  return doc;
+}
+
 export function formatPhone(phone: string): string {
   const cleaned = phone.replace(/\D/g, '');
   if (cleaned.length === 11) {

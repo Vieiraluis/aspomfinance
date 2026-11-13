@@ -55,7 +55,7 @@ export const BoletoDocument = forwardRef<HTMLDivElement, { data: BoletoData }>((
   const { numbers, pagadorNome, pagadorDocumento, pagadorEndereco, vencimento, total, itens,
     descricao, documento, juros, multa, instrucoesExtras, pixCode, pixQr } = data;
   const beneficiary = `${b.nome} — CNPJ ${b.cnpj}`;
-  const payer = `${pagadorNome}${pagadorDocumento ? ` — ${pagadorDocumento}` : ''}`;
+  const payer = `${pagadorNome}${pagadorDocumento ? ` — CPF/CNPJ ${maskDocument(pagadorDocumento)}` : ''}`;
   return (
     <div ref={ref} className="boleto-sheet">
       <section className="boleto-payer-receipt">
