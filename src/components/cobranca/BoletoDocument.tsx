@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import aspomLogo from '@/assets/aspom-logo.png';
 import { ITAU_BENEFICIARIO, BoletoNumbers } from '@/lib/boletoItau';
 import { BoletoBarcode } from './BoletoBarcode';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatCurrency, formatDate, maskDocument } from '@/lib/format';
 
 export interface BoletoItem {
   id: string;
@@ -55,7 +55,9 @@ export const BoletoDocument = forwardRef<HTMLDivElement, { data: BoletoData }>((
   const { numbers, pagadorNome, pagadorDocumento, pagadorEndereco, vencimento, total, itens,
     descricao, documento, juros, multa, instrucoesExtras, pixCode, pixQr } = data;
   const beneficiary = `${b.nome} — CNPJ ${b.cnpj}`;
-  const payer = `${pagadorNome}${pagadorDocumento ? ` — ${pagadorDocumento}` : ''}`;
+  const docDigits = (pagadorDocumento || '').replace(/\D/g, '');
+  const docLabel = docDigits.length === 14 ? 'CNPJ' : docDigits.length === 11 ? 'CPF' : 'CPF/CNPJ';
+  const payer = `${pagadorNome}${pagadorDocumento ? ` — ${docLabel} ${maskDocument(pagadorDocumento)}` : ''}`;
   return (
     <div ref={ref} className="boleto-sheet">
       <section className="boleto-payer-receipt">
