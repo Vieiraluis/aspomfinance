@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
 import { UserPlus, Loader2 } from 'lucide-react';
+import { BankingFields, emptyBanking } from './BankingFields';
+import { normalizePixKey } from '@/lib/receiptPix';
 
 interface QuickSupplierDialogProps {
   open: boolean;
@@ -36,6 +38,7 @@ export const QuickSupplierDialog = ({
     email: '',
     phone: '',
     address: '',
+    ...emptyBanking,
   });
   
   const resetForm = () => {
@@ -45,11 +48,16 @@ export const QuickSupplierDialog = ({
       email: '',
       phone: '',
       address: '',
+      ...emptyBanking,
     });
   };
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.pixKey && !normalizePixKey(formData.pixKey, formData.pixKeyType)) {
+      toast({ title: 'Confira a chave Pix', description: 'Informe uma chave válida para o tipo selecionado.', variant: 'destructive' });
+      return;
+    }
     
     try {
       const newSupplier = await addSupplierMutation.mutateAsync({
@@ -59,6 +67,9 @@ export const QuickSupplierDialog = ({
         phone: formData.phone,
         address: formData.address || undefined,
         type: type === 'receiver' ? 'client' : 'supplier',
+        pixKey: formData.pixKey, pixKeyType: formData.pixKeyType,
+        bankName: formData.bankName, bankAgency: formData.bankAgency,
+        bankAccount: formData.bankAccount, bankAccountType: formData.bankAccountType,
       });
       
       toast({ 
@@ -88,7 +99,7 @@ export const QuickSupplierDialog = ({
       onOpenChange(newOpen);
       if (!newOpen) resetForm();
     }}>
-      <DialogContent className="sm:max-w-[450px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-primary" />
@@ -147,6 +158,7 @@ export const QuickSupplierDialog = ({
               placeholder="Rua, número, cidade..."
             />
           </div>
+          <BankingFields value={formData} onChange={data => setFormData({ ...formData, ...data })} prefix="quick-banking" />
           <div className="flex justify-end gap-3 pt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar

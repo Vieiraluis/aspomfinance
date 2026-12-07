@@ -1506,35 +1506,53 @@ export type Database = {
       suppliers: {
         Row: {
           address: string | null
+          bank_account: string | null
+          bank_account_type: string | null
+          bank_agency: string | null
+          bank_name: string | null
           created_at: string
           document: string | null
           email: string | null
           id: string
           name: string
           phone: string | null
+          pix_key: string | null
+          pix_key_type: string | null
           type: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           address?: string | null
+          bank_account?: string | null
+          bank_account_type?: string | null
+          bank_agency?: string | null
+          bank_name?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
           id?: string
           name: string
           phone?: string | null
+          pix_key?: string | null
+          pix_key_type?: string | null
           type?: string
           user_id: string
         }
         Update: {
           address?: string | null
+          bank_account?: string | null
+          bank_account_type?: string | null
+          bank_agency?: string | null
+          bank_name?: string | null
           created_at?: string
           document?: string | null
           email?: string | null
           id?: string
           name?: string
           phone?: string | null
+          pix_key?: string | null
+          pix_key_type?: string | null
           type?: string
           user_id?: string
         }

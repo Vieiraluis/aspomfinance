@@ -12,6 +12,12 @@ export interface Supplier {
   email: string;
   phone: string;
   address?: string;
+  pixKey?: string;
+  pixKeyType?: string;
+  bankName?: string;
+  bankAgency?: string;
+  bankAccount?: string;
+  bankAccountType?: string;
   type: SupplierType;
   createdAt: Date;
 }

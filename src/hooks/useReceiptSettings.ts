@@ -15,6 +15,10 @@ export interface ReceiptSettings {
   header_text: string | null;
   footer_text: string | null;
   city: string | null;
+  pix_key?: string | null;
+  pix_key_type?: string | null;
+  beneficiario_nome?: string | null;
+  beneficiario_cidade?: string | null;
   created_at: string;
   updated_at: string;
 }

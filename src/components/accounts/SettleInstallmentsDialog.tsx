@@ -33,6 +33,8 @@ import { PrintableReceipt, ReceiptData } from '@/components/receipts/PrintableRe
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Loader2, Printer, Wallet } from 'lucide-react';
+import { receiptItems, receiptPix } from '@/lib/receiptPix';
+import { ReceiptExportActions, waitReceiptAssets } from '@/components/receipts/ReceiptExportActions';
 
 interface SettleInstallmentsDialogProps {
   open: boolean;
@@ -89,6 +91,7 @@ export const SettleInstallmentsDialog = ({
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: `Recibo_${new Date().toISOString().split('T')[0]}`,
+    onBeforePrint: async () => { if (printRef.current) await waitReceiptAssets(printRef.current); },
   });
 
   useEffect(() => {
@@ -164,7 +167,12 @@ export const SettleInstallmentsDialog = ({
         setAutoPrint(printImmediately);
         setReceipt({ receiptNumber: numberData.receiptNumber, receiverName: first.supplierName || 'Não informado',
           receiverDocument: supplier?.document || '', amount: net, reference, issueDate: paidAt,
-          accountType: first.type, companyName: settings?.company_name || '', companyDocument: settings?.company_document || '' });
+          accountType: first.type, companyName: settings?.company_name || '', companyDocument: settings?.company_document || '',
+          ...receiptPix(first.type, net, numberData.receiptNumber, supplier, settings),
+          items: receiptItems(accounts, principal), interest, discount,
+          paymentDescription: parts.map(p => `${paymentMethodLabels[p.paymentMethod]}: ${formatCurrency(p.amount)}`).join('; '),
+          bankDetails: isPayable ? [supplier?.bankName, supplier?.bankAgency && `Ag. ${supplier.bankAgency}`, supplier?.bankAccount && `Conta ${supplier.bankAccount}`].filter(Boolean).join(' • ') : '',
+        });
       } else onOpenChange(false);
     } catch (error: unknown) {
       toast({ title: completed ? 'Baixa registrada; recibo não gerado' : 'Erro na baixa',
@@ -333,17 +341,14 @@ export const SettleInstallmentsDialog = ({
           </div>
         ) : (
           <div className="space-y-3 [&_input]:h-8 [&_button[role=combobox]]:h-8 [&_label]:text-xs">
-            <div className="border rounded-lg overflow-hidden max-h-[50vh] overflow-y-auto bg-muted">
+            <div className="border rounded-lg overflow-auto max-h-[50vh] bg-muted">
               <PrintableReceipt ref={printRef} receipts={[receipt]} settings={settings} />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" onClick={() => onOpenChange(false)}>
                 Fechar
               </Button>
-              <Button onClick={() => handlePrint()} className="gap-2">
-                <Printer className="w-4 h-4" />
-                Imprimir recibo
-              </Button>
+              <ReceiptExportActions printRef={printRef} receipts={[receipt]} settings={settings} onPrint={() => handlePrint()} />
             </div>
           </div>
         )}

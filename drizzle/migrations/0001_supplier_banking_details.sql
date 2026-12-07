@@ -1,0 +1,1 @@
+ALTER TABLE public.suppliers ADD COLUMN IF NOT EXISTS pix_key text, ADD COLUMN IF NOT EXISTS pix_key_type text, ADD COLUMN IF NOT EXISTS bank_name text, ADD COLUMN IF NOT EXISTS bank_agency text, ADD COLUMN IF NOT EXISTS bank_account text, ADD COLUMN IF NOT EXISTS bank_account_type text;

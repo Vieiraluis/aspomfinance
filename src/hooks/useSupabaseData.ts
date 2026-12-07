@@ -45,6 +45,12 @@ const mapSupplierFromDB = (row: any): Supplier => ({
   email: row.email || '',
   phone: row.phone || '',
   address: row.address || undefined,
+  pixKey: row.pix_key || '',
+  pixKeyType: row.pix_key_type || '',
+  bankName: row.bank_name || '',
+  bankAgency: row.bank_agency || '',
+  bankAccount: row.bank_account || '',
+  bankAccountType: row.bank_account_type || '',
   type: (row.type as Supplier['type']) || 'supplier',
   createdAt: new Date(row.created_at),
 });
@@ -111,6 +117,12 @@ export const useAddSupplier = () => {
           phone: supplier.phone || null,
           address: supplier.address || null,
           type: supplier.type || 'supplier',
+          pix_key: supplier.pixKey || null,
+          pix_key_type: supplier.pixKeyType || null,
+          bank_name: supplier.bankName || null,
+          bank_agency: supplier.bankAgency || null,
+          bank_account: supplier.bankAccount || null,
+          bank_account_type: supplier.bankAccountType || null,
         })
         .select()
         .single();
@@ -138,6 +150,12 @@ export const useUpdateSupplier = () => {
           phone: supplier.phone || null,
           address: supplier.address || null,
           type: supplier.type || undefined,
+          pix_key: supplier.pixKey === undefined ? undefined : supplier.pixKey || null,
+          pix_key_type: supplier.pixKeyType === undefined ? undefined : supplier.pixKeyType || null,
+          bank_name: supplier.bankName === undefined ? undefined : supplier.bankName || null,
+          bank_agency: supplier.bankAgency === undefined ? undefined : supplier.bankAgency || null,
+          bank_account: supplier.bankAccount === undefined ? undefined : supplier.bankAccount || null,
+          bank_account_type: supplier.bankAccountType === undefined ? undefined : supplier.bankAccountType || null,
         })
         .eq('id', id);
       

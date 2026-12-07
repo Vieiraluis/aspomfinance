@@ -19,10 +19,12 @@ import { useSuppliers } from '@/hooks/useSupabaseData';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Printer, Loader2 } from 'lucide-react';
-import { Account } from '@/types/financial';
+import { Account, paymentMethodLabels } from '@/types/financial';
 import { sumMoney } from '@/lib/money';
 import { cleanReceiptDescription } from '@/lib/settlement';
 import { formatCurrency, formatDate } from '@/lib/format';
+import { receiptItems, receiptPix } from '@/lib/receiptPix';
+import { ReceiptExportActions, waitReceiptAssets } from './ReceiptExportActions';
 
 interface ReceiptDialogProps {
   open: boolean;
@@ -50,12 +52,19 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: `Recibos_${new Date().toISOString().split('T')[0]}`,
+    onBeforePrint: async () => { if (printRef.current) await waitReceiptAssets(printRef.current); },
   });
 
   const generateReceipts = async () => {
     if (!user || accounts.length === 0) return;
     
     try {
+      if (mode === 'grouped' && accounts.some(a => a.type !== accounts[0].type || a.supplierId !== accounts[0].supplierId || a.supplierName !== accounts[0].supplierName)) {
+        throw new Error('Agrupe apenas lançamentos da mesma pessoa e do mesmo tipo.');
+      }
+      const { data: paymentRows, error: paymentError } = await supabase.from('payments').select('account_id, payment_method, amount').in('account_id', accounts.map(a => a.id));
+      if (paymentError) throw paymentError;
+      const paymentDescription = (selected: Account[]) => (paymentRows || []).filter(p => selected.some(a => a.id === p.account_id)).map(p => `${paymentMethodLabels[p.payment_method as keyof typeof paymentMethodLabels] || p.payment_method}: ${formatCurrency(Number(p.amount))}`).join('; ');
       if (mode === 'grouped') {
         const numberData = await generateReceiptNumber();
         if (!numberData) throw new Error('Failed to generate receipt number');
@@ -82,8 +91,12 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
           accountType: first.type,
           companyName: settings?.company_name || '',
           companyDocument: settings?.company_document || '',
+          ...receiptPix(first.type, total, numberData.receiptNumber, supplier, settings),
+          items: receiptItems(accounts),
+          bankDetails: first.type === 'payable' ? [supplier?.bankName, supplier?.bankAgency && `Ag. ${supplier.bankAgency}`, supplier?.bankAccount && `Conta ${supplier.bankAccount}`].filter(Boolean).join(' • ') : '',
+          paymentDescription: paymentDescription(accounts),
         };
-        await supabase.from('receipts').insert({
+        const { error } = await supabase.from('receipts').insert({
           user_id: user.id,
           account_id: first.id,
           receipt_number: receipt.receiptNumber,
@@ -96,6 +109,7 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
           reference,
           issue_date: latest.toISOString(),
         });
+        if (error) throw error;
         setReceipts([receipt]);
         setIsReady(true);
         toast({ title: 'Recibo agrupado gerado!', description: `${accounts.length} parcela(s) — ${formatCurrency(total)}` });
@@ -123,6 +137,10 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
           accountType: account.type,
           companyName: settings?.company_name || '',
           companyDocument: settings?.company_document || '',
+          ...receiptPix(account.type, account.amount, receiptNumbers[index].receiptNumber, supplier, settings),
+          items: receiptItems([account]),
+          bankDetails: account.type === 'payable' ? [supplier?.bankName, supplier?.bankAgency && `Ag. ${supplier.bankAgency}`, supplier?.bankAccount && `Conta ${supplier.bankAccount}`].filter(Boolean).join(' • ') : '',
+          paymentDescription: paymentDescription([account]),
         };
       });
       
@@ -131,7 +149,7 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
         const receipt = generatedReceipts[i];
         const numberData = receiptNumbers[i];
         
-        await supabase.from('receipts').insert({
+        const { error } = await supabase.from('receipts').insert({
           user_id: user.id,
           account_id: accounts[i].id,
           receipt_number: receipt.receiptNumber,
@@ -144,6 +162,7 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
           reference: receipt.reference,
           issue_date: receipt.issueDate.toISOString()
         });
+        if (error) throw error;
       }
       
       setReceipts(generatedReceipts);
@@ -157,7 +176,7 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
       console.error('Error generating receipts:', error);
       toast({
         title: 'Erro ao gerar recibos',
-        description: 'Ocorreu um erro ao gerar os recibos. Tente novamente.',
+         description: error instanceof Error ? error.message : 'Ocorreu um erro ao gerar os recibos. Tente novamente.',
         variant: 'destructive'
       });
     }
@@ -248,18 +267,15 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
         ) : (
           <div className="space-y-4">
             {/* Preview */}
-            <div className="border rounded-lg overflow-hidden max-h-[50vh] overflow-y-auto bg-gray-100">
+            <div className="border rounded-lg overflow-auto max-h-[50vh] bg-muted">
               <PrintableReceipt ref={printRef} receipts={receipts} settings={settings} />
             </div>
             
-            <div className="flex justify-end gap-3 pt-4">
+            <div className="flex flex-wrap justify-end gap-3 pt-4">
               <Button variant="outline" onClick={handleClose}>
                 Fechar
               </Button>
-              <Button onClick={() => handlePrint()} className="gap-2">
-                <Printer className="w-4 h-4" />
-                Imprimir {receipts.length > 1 ? `(${receipts.length})` : ''}
-              </Button>
+              <ReceiptExportActions printRef={printRef} receipts={receipts} settings={settings} onPrint={() => handlePrint()} />
             </div>
           </div>
         )}

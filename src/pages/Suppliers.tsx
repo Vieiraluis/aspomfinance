@@ -31,6 +31,8 @@ import { Badge } from '@/components/ui/badge';
 import { formatDocument, formatPhone, formatDate } from '@/lib/format';
 import { Plus, Pencil, Trash2, Search, Users, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { BankingFields, emptyBanking } from '@/components/suppliers/BankingFields';
+import { normalizePixKey } from '@/lib/receiptPix';
 
 
 const Suppliers = () => {
@@ -50,6 +52,7 @@ const Suppliers = () => {
     phone: '',
     address: '',
     type: 'supplier' as SupplierType,
+    ...emptyBanking,
   });
   
   const filteredSuppliers = suppliers.filter((s) =>
@@ -59,12 +62,16 @@ const Suppliers = () => {
   );
   
   const resetForm = () => {
-    setFormData({ name: '', document: '', email: '', phone: '', address: '', type: 'supplier' });
+    setFormData({ name: '', document: '', email: '', phone: '', address: '', type: 'supplier', ...emptyBanking });
     setEditingSupplier(null);
   };
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.pixKey && !normalizePixKey(formData.pixKey, formData.pixKeyType)) {
+      toast({ title: 'Confira a chave Pix', description: 'Informe uma chave válida para o tipo selecionado.', variant: 'destructive' });
+      return;
+    }
     
     try {
       if (editingSupplier) {
@@ -95,6 +102,9 @@ const Suppliers = () => {
       phone: supplier.phone,
       address: supplier.address || '',
       type: supplier.type || 'supplier',
+      pixKey: supplier.pixKey || '', pixKeyType: supplier.pixKeyType || '',
+      bankName: supplier.bankName || '', bankAgency: supplier.bankAgency || '',
+      bankAccount: supplier.bankAccount || '', bankAccountType: supplier.bankAccountType || '',
     });
     setIsOpen(true);
   };
@@ -146,7 +156,7 @@ const Suppliers = () => {
                 Novo Cadastro
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="font-display">
                   {editingSupplier ? 'Editar Cadastro' : 'Novo Cadastro'}
@@ -217,6 +227,7 @@ const Suppliers = () => {
                     placeholder="Rua, número, cidade..."
                   />
                 </div>
+                <BankingFields value={formData} onChange={data => setFormData({ ...formData, ...data })} />
                 <div className="flex justify-end gap-3 pt-4">
                   <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                     Cancelar
@@ -286,6 +297,7 @@ const Suppliers = () => {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleEdit(supplier)}
+                          aria-label={`Editar ${supplier.name}`}
                         >
                           <Pencil className="w-4 h-4" />
                         </Button>

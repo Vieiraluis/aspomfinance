@@ -1,0 +1,45 @@
+import { RefObject, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Eye, FileDown, Loader2, Printer } from 'lucide-react';
+import { PrintableReceipt, ReceiptData } from './PrintableReceipt';
+import { ReceiptSettings } from '@/hooks/useReceiptSettings';
+import { toast } from '@/hooks/use-toast';
+
+export async function waitReceiptAssets(root: HTMLElement) {
+  await document.fonts.ready;
+  for (let i = 0; i < 100 && root.querySelector('[data-pix-ready="false"]'); i++) await new Promise(resolve => setTimeout(resolve, 50));
+  if (root.querySelector('[data-pix-ready="false"]')) throw new Error('Aguarde a geração do QR Pix.');
+  await Promise.all(Array.from(root.querySelectorAll('img')).map(img => img.decode().catch(() => undefined)));
+}
+
+export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: { printRef: RefObject<HTMLDivElement>; receipts: ReceiptData[]; settings?: ReceiptSettings | null; onPrint: () => void }) {
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const exportPdf = async () => {
+    const root = printRef.current;
+    if (!root) return;
+    setBusy(true);
+    try {
+      await waitReceiptAssets(root);
+      const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
+      const pdf = new JsPDF({ format: 'a4', orientation: 'portrait', unit: 'mm' });
+      const sheets = Array.from(root.querySelectorAll<HTMLElement>('.receipt-container'));
+      for (let i = 0; i < sheets.length; i++) {
+        const canvas = await html2canvas(sheets[i], { scale: 2, useCORS: true, backgroundColor: null });
+        if (i > 0) pdf.addPage();
+        const width = Math.min(190, 277 * canvas.width / canvas.height);
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, width, width * canvas.height / canvas.width);
+      }
+      pdf.save(`Recibo_${receipts.length === 1 ? receipts[0].receiptNumber : 'lote'}.pdf`);
+    } catch (error) {
+      toast({ title: 'Não foi possível gerar o PDF', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
+    } finally { setBusy(false); }
+  };
+  return <>
+    <Button variant="outline" onClick={() => setPreview(true)} className="gap-2"><Eye className="h-4 w-4" />Visualizar impressão</Button>
+    <Button variant="outline" disabled={busy} onClick={exportPdf} className="gap-2">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}Gerar PDF</Button>
+    <Button onClick={async () => { if (printRef.current) await waitReceiptAssets(printRef.current); onPrint(); }} className="gap-2"><Printer className="h-4 w-4" />Imprimir recibo</Button>
+    <Dialog open={preview} onOpenChange={setPreview}><DialogContent className="max-w-[1000px] w-[96vw] max-h-[95vh] overflow-y-auto"><DialogHeader><DialogTitle>Visualização de impressão</DialogTitle></DialogHeader><div className="overflow-auto max-h-[75vh] border border-border"><PrintableReceipt receipts={receipts} settings={settings} /></div><div className="flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={() => setPreview(false)}>Voltar</Button><Button disabled={busy} onClick={exportPdf} className="gap-2"><FileDown className="h-4 w-4" />Gerar PDF</Button><Button onClick={onPrint} className="gap-2"><Printer className="h-4 w-4" />Imprimir</Button></div></DialogContent></Dialog>
+  </>;
+}

@@ -12,6 +12,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { StorageImage } from '@/components/ui/storage-image';
 import { normalizeStorageUrl } from '@/lib/storageUrl';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { normalizePixKey } from '@/lib/receiptPix';
 
 const Settings = () => {
   const { user } = useAuth();
@@ -27,6 +29,7 @@ const Settings = () => {
     header_text: '',
     footer_text: '',
     city: 'Rio de Janeiro',
+    pix_key: '', pix_key_type: '', beneficiario_nome: '', beneficiario_cidade: '',
   });
   
   const [isUploading, setIsUploading] = useState(false);
@@ -43,6 +46,8 @@ const Settings = () => {
         header_text: settings.header_text || '',
         footer_text: settings.footer_text || '',
         city: settings.city || 'Rio de Janeiro',
+        pix_key: settings.pix_key || '', pix_key_type: settings.pix_key_type || '',
+        beneficiario_nome: settings.beneficiario_nome || '', beneficiario_cidade: settings.beneficiario_cidade || '',
       });
     }
   }, [settings]);
@@ -100,6 +105,10 @@ const Settings = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.pix_key && !normalizePixKey(formData.pix_key, formData.pix_key_type)) {
+      toast({ title: 'Confira a chave Pix da empresa', variant: 'destructive' });
+      return;
+    }
     saveSettings(formData);
   };
 
@@ -213,6 +222,15 @@ const Settings = () => {
             </CardContent>
           </Card>
 
+          <section className="border-t border-border pt-4 space-y-3">
+            <h2 className="text-lg font-semibold">Pix para recebimentos</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="space-y-1"><Label htmlFor="company-pix-type">Tipo de chave Pix</Label><Select value={formData.pix_key_type || 'none'} onValueChange={v => setFormData({ ...formData, pix_key_type: v === 'none' ? '' : v })}><SelectTrigger id="company-pix-type"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Não informado</SelectItem>{Object.entries({ cpf: 'CPF', cnpj: 'CNPJ', email: 'E-mail', phone: 'Celular', random: 'Aleatória' }).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1"><Label htmlFor="pix_key">Chave Pix da empresa</Label><Input id="pix_key" name="pix_key" value={formData.pix_key} onChange={handleInputChange} /></div>
+              <div className="space-y-1"><Label htmlFor="beneficiario_nome">Nome do beneficiário Pix</Label><Input id="beneficiario_nome" name="beneficiario_nome" value={formData.beneficiario_nome} onChange={handleInputChange} placeholder={formData.company_name} /></div>
+              <div className="space-y-1"><Label htmlFor="beneficiario_cidade">Cidade do beneficiário Pix</Label><Input id="beneficiario_cidade" name="beneficiario_cidade" value={formData.beneficiario_cidade} onChange={handleInputChange} placeholder={formData.city} /></div>
+            </div>
+          </section>
           {/* Logo Card */}
           <Card>
             <CardHeader>

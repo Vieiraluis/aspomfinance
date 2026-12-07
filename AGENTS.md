@@ -1,4 +1,5 @@
 # Architecture rules
+- Share `PrintableReceipt` and `ReceiptExportActions` across settlement and receipt generation; derive Pix from the actual recipient and exact receipt net amount, never from payer data or a guessed key, so preview, printing and PDF stay consistent.
 - Keep boleto paper colors scoped to global document tokens and share `BoletoDocument` between preview, printing and PDF export so the app theme cannot alter payment document contrast.
 
 - Reuse `FinancialActionsMenu` for payable and receivable list commands so both financial workflows stay visually and behaviorally aligned.
