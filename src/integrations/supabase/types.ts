@@ -41,6 +41,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bank_account_id?: string | null
@@ -143,6 +144,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           account_ids?: string[]
@@ -242,6 +244,7 @@ export type Database = {
           user_id: string
           valor_mensalidade: number
         }
+        ComputedFields: never
         Insert: {
           agencia?: string | null
           banco?: string | null
@@ -320,6 +323,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_number?: string | null
           agency?: string | null
@@ -362,6 +366,7 @@ export type Database = {
           start_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           absence_type?: string
           certificate_url?: string | null
@@ -410,6 +415,7 @@ export type Database = {
           user_id: string
           working_days: number
         }
+        ComputedFields: never
         Insert: {
           benefit_type: string
           created_at?: string
@@ -453,6 +459,7 @@ export type Database = {
           reference_month: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           doc_type?: string
@@ -496,6 +503,7 @@ export type Database = {
           result: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -545,6 +553,7 @@ export type Database = {
           vacation_end: string | null
           vacation_start: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days?: number
@@ -612,6 +621,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address_cep?: string | null
           address_city?: string | null
@@ -682,6 +692,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           capacidade_maxima?: number
           created_at?: string
@@ -716,6 +727,7 @@ export type Database = {
           unit_price: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -775,6 +787,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_in?: boolean
           checked_in_at?: string | null
@@ -826,6 +839,7 @@ export type Database = {
           table_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -866,6 +880,7 @@ export type Database = {
           table_number: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           area?: string
           created_at?: string
@@ -917,6 +932,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           created_at?: string
@@ -973,6 +989,7 @@ export type Database = {
           valor_total: number
           whatsapp_enviado_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cliente_documento?: string | null
           cliente_email?: string | null
@@ -1052,6 +1069,7 @@ export type Database = {
           valor: number
           vencimento: string
         }
+        ComputedFields: never
         Insert: {
           associado_id: string
           bank_account_id?: string | null
@@ -1114,6 +1132,7 @@ export type Database = {
           settlement_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
@@ -1171,6 +1190,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string | null
@@ -1203,6 +1223,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -1254,6 +1275,7 @@ export type Database = {
           user_id: string
           visitante_nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           destino_nome?: string | null
@@ -1316,6 +1338,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -1343,6 +1366,7 @@ export type Database = {
           user_id: string
           year_month: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1381,6 +1405,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           beneficiario_cidade?: string | null
           beneficiario_nome?: string | null
@@ -1437,6 +1462,7 @@ export type Database = {
           user_id: string
           year_month: string
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           amount: number
@@ -1489,6 +1515,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
