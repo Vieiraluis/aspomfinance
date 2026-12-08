@@ -16,6 +16,14 @@ export async function waitReceiptAssets(root: HTMLElement) {
 export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: { printRef: RefObject<HTMLDivElement>; receipts: ReceiptData[]; settings?: ReceiptSettings | null; onPrint: () => void }) {
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
+  const printReceipt = async () => {
+    try {
+      if (printRef.current) await waitReceiptAssets(printRef.current);
+      onPrint();
+    } catch (error) {
+      toast({ title: 'Não foi possível imprimir', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' });
+    }
+  };
   const exportPdf = async () => {
     const root = printRef.current;
     if (!root) return;
@@ -25,8 +33,21 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
       const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
       const pdf = new JsPDF({ format: 'a4', orientation: 'portrait', unit: 'mm' });
       const sheets = Array.from(root.querySelectorAll<HTMLElement>('.receipt-container'));
+      const logo = root.querySelector<HTMLImageElement>('.receipt-default-logo');
+      let printLogo = '';
+      if (logo?.naturalWidth) {
+        const logoCanvas = document.createElement('canvas');
+        logoCanvas.width = logo.naturalWidth; logoCanvas.height = logo.naturalHeight;
+        const context = logoCanvas.getContext('2d');
+        if (context) { context.filter = 'grayscale(1) brightness(4)'; context.drawImage(logo, 0, 0); printLogo = logoCanvas.toDataURL('image/png'); }
+      }
       for (let i = 0; i < sheets.length; i++) {
-        const canvas = await html2canvas(sheets[i], { scale: 2, useCORS: true, backgroundColor: null });
+        const canvas = await html2canvas(sheets[i], { scale: 2, useCORS: true, backgroundColor: null,
+          onclone: doc => {
+            doc.querySelectorAll<HTMLElement>('.receipt-container th, .receipt-container td, .receipt-title-row small, .receipt-field > span').forEach(el => { el.style.lineHeight = '1.8'; });
+            if (printLogo) doc.querySelectorAll<HTMLImageElement>('.receipt-default-logo').forEach(img => { img.src = printLogo; img.style.filter = 'none'; });
+          },
+        });
         if (i > 0) pdf.addPage();
         const width = Math.min(190, 277 * canvas.width / canvas.height);
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, width, width * canvas.height / canvas.width);
@@ -39,7 +60,7 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
   return <>
     <Button variant="outline" onClick={() => setPreview(true)} className="gap-2"><Eye className="h-4 w-4" />Visualizar impressão</Button>
     <Button variant="outline" disabled={busy} onClick={exportPdf} className="gap-2">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}Gerar PDF</Button>
-    <Button onClick={async () => { if (printRef.current) await waitReceiptAssets(printRef.current); onPrint(); }} className="gap-2"><Printer className="h-4 w-4" />Imprimir recibo</Button>
-    <Dialog open={preview} onOpenChange={setPreview}><DialogContent className="max-w-[1000px] w-[96vw] max-h-[95vh] overflow-y-auto"><DialogHeader><DialogTitle>Visualização de impressão</DialogTitle></DialogHeader><div className="overflow-auto max-h-[75vh] border border-border"><PrintableReceipt receipts={receipts} settings={settings} /></div><div className="flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={() => setPreview(false)}>Voltar</Button><Button disabled={busy} onClick={exportPdf} className="gap-2"><FileDown className="h-4 w-4" />Gerar PDF</Button><Button onClick={onPrint} className="gap-2"><Printer className="h-4 w-4" />Imprimir</Button></div></DialogContent></Dialog>
+    <Button onClick={printReceipt} className="gap-2"><Printer className="h-4 w-4" />Imprimir recibo</Button>
+    <Dialog open={preview} onOpenChange={setPreview}><DialogContent className="max-w-[1000px] w-[96vw] h-[92vh] flex flex-col overflow-hidden"><DialogHeader><DialogTitle>Visualização de impressão</DialogTitle></DialogHeader><div className="overflow-auto flex-1 min-h-0 border border-border"><PrintableReceipt receipts={receipts} settings={settings} /></div><div className="flex flex-wrap shrink-0 justify-end gap-2"><Button variant="outline" onClick={() => setPreview(false)}>Voltar</Button><Button disabled={busy} onClick={exportPdf} className="gap-2"><FileDown className="h-4 w-4" />Gerar PDF</Button><Button onClick={printReceipt} className="gap-2"><Printer className="h-4 w-4" />Imprimir</Button></div></DialogContent></Dialog>
   </>;
 }

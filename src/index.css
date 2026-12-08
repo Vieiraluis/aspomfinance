@@ -35,6 +35,7 @@
 .receipt-header { display: flex; border-bottom: 2px solid hsl(var(--receipt-rule)); }
 .receipt-logo { width: 40mm; height: 40mm; flex-shrink: 0; background: hsl(var(--receipt-ink)); display: flex; align-items: center; justify-content: center; }
 .receipt-logo img { width: 38mm; height: 38mm; object-fit: contain; }
+.receipt-logo img.receipt-default-logo { filter: grayscale(1) brightness(4); }
 .receipt-company { min-width: 0; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 .receipt-company h1 { font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .receipt-company-details { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px 12px; font-size: 10px; overflow-wrap: anywhere; }

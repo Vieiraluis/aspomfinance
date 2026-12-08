@@ -1,7 +1,8 @@
 # Financial entry adjustments
-- [ ] Add and verify banking/Pix fields in full and quick entity registration.
-- [ ] Redesign receipts from the attached reference, with recipient Pix, itemized amounts and highlights.
-- [ ] Add print preview and PDF export to both receipt workflows; verify real flows and document output.
+- [x] Add banking/Pix fields in full and quick entity registration; verify schema and field interactions.
+- [x] Redesign receipts from the attached reference, with recipient Pix, itemized amounts and highlights.
+- [x] Add print preview and PDF export to both receipt workflows; verify calculations, isolated UI and decoded PDF QR codes.
+- [ ] Verify saving and readback in an authenticated real flow — blocked because test-user session creation was declined.
 - [x] Mask the payer CPF/CNPJ on the boleto (preview, print and PDF) with "*" and the correct label.
 - [x] Apply the selected structured A4 boleto layout and verify preview, PDF download and printing.
 - [x] Compact entity card and reorganize shared entry fields.

@@ -52,7 +52,7 @@ const SingleReceipt = ({ receipt, settings }: { receipt: ReceiptData; settings?:
   const signerDoc = isPayable ? receipt.receiverDocument : companyDoc;
   return <article className={`receipt-container ${isPayable ? 'receipt-payment' : 'receipt-income'}`} data-pix-ready={!receipt.pixPayload || !!qr || qrFailed}>
     <header className="receipt-header">
-      <div className="receipt-logo"><img src={signedLogo || aspomLogo} alt="Logo da empresa" crossOrigin="anonymous" /></div>
+      <div className="receipt-logo"><img className={!signedLogo ? 'receipt-default-logo' : undefined} src={signedLogo || aspomLogo} alt="Logo da empresa" crossOrigin="anonymous" /></div>
       <div className="receipt-company">
         <h1>{company}</h1>
         <div className="receipt-company-details">
