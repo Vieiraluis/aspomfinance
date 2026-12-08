@@ -31,7 +31,7 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
     try {
       await waitReceiptAssets(root);
       const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
-      const pdf = new JsPDF({ format: 'a4', orientation: 'portrait', unit: 'mm' });
+      const pdf = new JsPDF({ format: [210, 140], orientation: 'landscape', unit: 'mm' });
       const sheets = Array.from(root.querySelectorAll<HTMLElement>('.receipt-container'));
       const logo = root.querySelector<HTMLImageElement>('.receipt-default-logo');
       let printLogo = '';
@@ -49,8 +49,9 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
           },
         });
         if (i > 0) pdf.addPage();
-        const width = Math.min(190, 277 * canvas.width / canvas.height);
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, width, width * canvas.height / canvas.width);
+        const width = Math.min(210, 140 * canvas.width / canvas.height);
+        const height = width * canvas.height / canvas.width;
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (210 - width) / 2, (140 - height) / 2, width, height);
       }
       pdf.save(`Recibo_${receipts.length === 1 ? receipts[0].receiptNumber : 'lote'}.pdf`);
     } catch (error) {

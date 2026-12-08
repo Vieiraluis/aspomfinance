@@ -1,4 +1,5 @@
 # Financial entry adjustments
+- [x] Set receipt words to lowercase in parentheses and expand shared preview, print and PDF to 21 × 14 cm landscape.
 - [x] Add banking/Pix fields in full and quick entity registration; verify schema and field interactions.
 - [x] Redesign receipts from the attached reference, with recipient Pix, itemized amounts and highlights.
 - [x] Add print preview and PDF export to both receipt workflows; verify calculations, isolated UI and decoded PDF QR codes.
