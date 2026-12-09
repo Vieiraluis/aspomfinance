@@ -46,6 +46,18 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
           onclone: doc => {
             doc.querySelectorAll<HTMLElement>('.receipt-container th, .receipt-container td, .receipt-title-row small, .receipt-field > span').forEach(el => { el.style.lineHeight = '1.8'; });
             if (printLogo) doc.querySelectorAll<HTMLImageElement>('.receipt-default-logo').forEach(img => { img.src = printLogo; img.style.filter = 'none'; });
+            doc.querySelectorAll<HTMLElement>('.receipt-container').forEach(sheet => {
+              const content = sheet.querySelector<HTMLElement>('.receipt-content');
+              if (!content) return;
+              let scale = 1;
+              sheet.style.setProperty('--receipt-scale', '1');
+              for (let attempt = 0; attempt < 8; attempt++) {
+                const height = content.getBoundingClientRect().height;
+                if (height <= sheet.clientHeight + 0.5) break;
+                scale *= sheet.clientHeight / height;
+                sheet.style.setProperty('--receipt-scale', String(scale));
+              }
+            });
           },
         });
         if (i > 0) pdf.addPage();

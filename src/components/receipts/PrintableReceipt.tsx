@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { numberToWords } from '@/lib/numberToWords';
 import { format } from 'date-fns';
@@ -35,6 +35,24 @@ const SingleReceipt = ({ receipt, settings }: { receipt: ReceiptData; settings?:
   const signedLogo = useSignedUrl(settings?.logo_url);
   const [qr, setQr] = useState('');
   const [qrFailed, setQrFailed] = useState(false);
+  const sheetRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    const content = sheet?.querySelector<HTMLElement>('.receipt-content');
+    if (!sheet || !content) return;
+    const fit = () => {
+      let scale = 1;
+      sheet.style.setProperty('--receipt-scale', '1');
+      for (let i = 0; i < 8; i++) {
+        const height = content.getBoundingClientRect().height;
+        if (height <= sheet.clientHeight + 0.5) break;
+        scale *= sheet.clientHeight / height;
+        sheet.style.setProperty('--receipt-scale', String(scale));
+      }
+    };
+    fit();
+    document.fonts.ready.then(fit);
+  }, [receipt, settings, qr]);
   useEffect(() => {
     let active = true;
     setQr(''); setQrFailed(false);
@@ -50,7 +68,7 @@ const SingleReceipt = ({ receipt, settings }: { receipt: ReceiptData; settings?:
   const payerDoc = isPayable ? companyDoc : receipt.receiverDocument;
   const signer = isPayable ? receipt.receiverName : company;
   const signerDoc = isPayable ? receipt.receiverDocument : companyDoc;
-  return <article className={`receipt-container ${isPayable ? 'receipt-payment' : 'receipt-income'}`} data-pix-ready={!receipt.pixPayload || !!qr || qrFailed}>
+  return <article ref={sheetRef} className={`receipt-container ${isPayable ? 'receipt-payment' : 'receipt-income'}`} data-pix-ready={!receipt.pixPayload || !!qr || qrFailed}><div className="receipt-content">
     <header className="receipt-header">
       <div className="receipt-logo"><img className={!signedLogo ? 'receipt-default-logo' : undefined} src={signedLogo || aspomLogo} alt="Logo da empresa" crossOrigin="anonymous" /></div>
       <div className="receipt-company">
@@ -82,7 +100,7 @@ const SingleReceipt = ({ receipt, settings }: { receipt: ReceiptData; settings?:
       <div className="receipt-pix">{qr ? <><img src={qr} alt="QR Pix do recebedor" /><b>PIX • {formatCurrency(receipt.amount)}</b><small>{receipt.pixKey}</small></> : <p>{qrFailed ? 'Não foi possível gerar o QR Pix.' : receipt.pixUnavailable || 'Gerando QR Pix…'}</p>}</div>
     </footer>
     {settings?.footer_text && <p className="receipt-extra">{settings.footer_text}</p>}
-  </article>;
+  </div></article>;
 };
 
 export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps>(({ receipts, settings }, ref) => <div ref={ref} className="print-receipts"><style>{`@media print { @page { size: 210mm 140mm; margin: 0; } html, body { margin: 0 !important; padding: 0 !important; } .print-receipts { padding: 0 !important; } .receipt-container { break-after: page; margin-bottom: 0 !important; } .receipt-container:last-child { break-after: auto; } }`}</style>{receipts.map((receipt, index) => <SingleReceipt key={`${receipt.receiptNumber}-${index}`} receipt={receipt} settings={settings} />)}</div>);

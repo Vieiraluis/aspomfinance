@@ -26,7 +26,8 @@
 }
 
 .print-receipts { padding: 16px; width: max-content; min-width: 100%; background: hsl(var(--receipt-paper)); color: hsl(var(--receipt-ink)); }
-.receipt-container { box-sizing: border-box; width: 210mm; min-height: 140mm; display: flex; flex-direction: column; margin: 0 auto 16px; border: 2px solid hsl(var(--receipt-rule)); background: hsl(var(--receipt-paper)); color: hsl(var(--receipt-ink)); font: 12px/1.4 Arial, Helvetica, sans-serif; letter-spacing: 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.receipt-container { --receipt-scale: 1; box-sizing: border-box; width: 210mm; height: 140mm; overflow: hidden; margin: 0 auto 16px; background: hsl(var(--receipt-paper)); color: hsl(var(--receipt-ink)); font: 12px/1.4 Arial, Helvetica, sans-serif; letter-spacing: 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.receipt-content { width: calc(100% / var(--receipt-scale)); min-height: calc(140mm / var(--receipt-scale)); display: flex; flex-direction: column; border: 2px solid hsl(var(--receipt-rule)); transform: scale(var(--receipt-scale)); transform-origin: top left; }
 .receipt-container * { box-sizing: border-box; }
 .receipt-container p { margin: 0; }
 .receipt-container h1, .receipt-container h2 { font-family: Arial, Helvetica, sans-serif; }
