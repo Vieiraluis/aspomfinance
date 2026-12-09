@@ -73,7 +73,7 @@ export const QuickSupplierDialog = ({
       });
       
       toast({ 
-        title: type === 'supplier' ? 'Fornecedor cadastrado!' : 'Recebedor cadastrado!',
+        title: type === 'supplier' ? 'Fornecedor cadastrado!' : 'Cliente cadastrado!',
         description: `${formData.name} foi adicionado com sucesso.`
       });
       
@@ -89,10 +89,10 @@ export const QuickSupplierDialog = ({
     }
   };
   
-  const title = type === 'supplier' ? 'Cadastrar Fornecedor' : 'Cadastrar Recebedor';
+  const title = type === 'supplier' ? 'Cadastrar Fornecedor' : 'Cadastrar Cliente';
   const subtitle = type === 'supplier' 
     ? 'Adicione um novo fornecedor rapidamente' 
-    : 'Adicione um novo recebedor rapidamente';
+    : 'Adicione um novo cliente rapidamente';
 
   return (
     <Dialog open={open} onOpenChange={(newOpen) => {

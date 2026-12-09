@@ -1,4 +1,6 @@
 # Financial entry adjustments
+- [ ] Add standalone receipts under Financeiro with initial payment/receipt choice, linked entity registration and complete persisted snapshots.
+- [ ] Verify standalone receipt saving, reopening, printing and PDF, plus entity separation and protected access.
 - [x] Set receipt words to lowercase in parentheses and expand shared preview, print and PDF to 21 × 14 cm landscape.
 - [x] Add banking/Pix fields in full and quick entity registration; verify schema and field interactions.
 - [x] Redesign receipts from the attached reference, with recipient Pix, itemized amounts and highlights.

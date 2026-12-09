@@ -1503,6 +1503,78 @@ export type Database = {
           },
         ]
       }
+      standalone_receipts: {
+        Row: {
+          account_type: string
+          amount: number
+          created_at: string
+          document_number: string
+          entity_snapshot: NonNullable<Json>
+          id: string
+          issue_date: string
+          notes: string
+          payment_method: string
+          receipt_data: NonNullable<Json>
+          receipt_number: string
+          receiver_document: string
+          receiver_name: string
+          reference: string
+          sequence_number: number
+          settings_snapshot: Json | null
+          supplier_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_type: string
+          amount: number
+          created_at?: string
+          document_number?: string
+          entity_snapshot: NonNullable<Json>
+          id?: string
+          issue_date: string
+          notes?: string
+          payment_method: string
+          receipt_data: NonNullable<Json>
+          receipt_number?: string
+          receiver_document?: string
+          receiver_name: string
+          reference: string
+          sequence_number?: never
+          settings_snapshot?: Json | null
+          supplier_id?: string | null
+          user_id: string
+        }
+        Update: {
+          account_type?: string
+          amount?: number
+          created_at?: string
+          document_number?: string
+          entity_snapshot?: NonNullable<Json>
+          id?: string
+          issue_date?: string
+          notes?: string
+          payment_method?: string
+          receipt_data?: NonNullable<Json>
+          receipt_number?: string
+          receiver_document?: string
+          receiver_name?: string
+          reference?: string
+          sequence_number?: never
+          settings_snapshot?: Json | null
+          supplier_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "standalone_receipts_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string | null

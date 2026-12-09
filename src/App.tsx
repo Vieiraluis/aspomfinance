@@ -11,6 +11,7 @@ import Receivables from "./pages/Receivables";
 import PayableEntry from "./pages/PayableEntry";
 import ReceivableEntry from "./pages/ReceivableEntry";
 import Cobranca from "./pages/Cobranca";
+import StandaloneReceipts from "./pages/StandaloneReceipts";
 import Payments from "./pages/Payments";
 import BankAccounts from "./pages/BankAccounts";
 import CashFlow from "./pages/CashFlow";
@@ -86,6 +87,7 @@ function AppRoutes() {
       <Route path="/payables/lancamento/:id?" element={<ProtectedRoute><PayableEntry /></ProtectedRoute>} />
       <Route path="/receivables/lancamento/:id?" element={<ProtectedRoute><ReceivableEntry /></ProtectedRoute>} />
       <Route path="/cobranca" element={<ProtectedRoute><Cobranca /></ProtectedRoute>} />
+      <Route path="/recibos-avulsos" element={<ProtectedRoute><StandaloneReceipts /></ProtectedRoute>} />
       <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
       <Route path="/bank-accounts" element={<ProtectedRoute><BankAccounts /></ProtectedRoute>} />
       <Route path="/cash-flow" element={<ProtectedRoute><CashFlow /></ProtectedRoute>} />

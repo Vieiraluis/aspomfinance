@@ -50,7 +50,7 @@ export const SupplierSelect = ({
     [suppliers, search, type]
   );
 
-  const label = type === 'supplier' ? 'Fornecedor' : 'Recebedor';
+  const label = type === 'supplier' ? 'Fornecedor' : 'Cliente';
 
   const handleSupplierCreated = (supplierId: string) => {
     onValueChange(supplierId);
