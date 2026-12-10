@@ -5,6 +5,7 @@ import { Eye, FileDown, Loader2, Printer } from 'lucide-react';
 import { PrintableReceipt, ReceiptData } from './PrintableReceipt';
 import { ReceiptSettings } from '@/hooks/useReceiptSettings';
 import { toast } from '@/hooks/use-toast';
+import { fitReceiptContent, getReceiptPdfPlacement, RECEIPT_PAGE } from '@/lib/receiptLayout';
 
 export async function waitReceiptAssets(root: HTMLElement) {
   await document.fonts.ready;

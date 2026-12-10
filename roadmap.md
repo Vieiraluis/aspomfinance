@@ -1,4 +1,6 @@
 # Financial entry adjustments
+- [ ] Standardize all receipts on a 210 × 140 mm landscape sheet with 7 mm safe margins, proportional images and a more prominent modern header and typography.
+- [ ] Verify Chrome print output, PDF dimensions, one-page output and proportional image placement for itemized and standalone receipts.
 - [x] Add standalone receipts under Financeiro with initial payment/receipt choice, linked entity registration and complete persisted snapshots.
 - [x] Verify standalone receipt saving and reopening for payment and receipt with a temporary authenticated test account; verify linked registration, BRL input, entity separation, signed-out protection, 600px layout, and one-page 210 × 140 mm PDF and actual print document.
 - [x] Set receipt words to lowercase in parentheses and expand shared preview, print and PDF to 21 × 14 cm landscape.
