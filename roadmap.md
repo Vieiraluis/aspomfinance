@@ -1,11 +1,11 @@
 # Financial entry adjustments
-- [ ] Add standalone receipts under Financeiro with initial payment/receipt choice, linked entity registration and complete persisted snapshots.
-- [ ] Verify standalone receipt saving, reopening, printing and PDF, plus entity separation and protected access.
+- [x] Add standalone receipts under Financeiro with initial payment/receipt choice, linked entity registration and complete persisted snapshots.
+- [x] Verify standalone receipt saving and reopening for payment and receipt with a temporary authenticated test account; verify linked registration, BRL input, entity separation, signed-out protection, 600px layout, and one-page 210 × 140 mm PDF and actual print document.
 - [x] Set receipt words to lowercase in parentheses and expand shared preview, print and PDF to 21 × 14 cm landscape.
 - [x] Add banking/Pix fields in full and quick entity registration; verify schema and field interactions.
 - [x] Redesign receipts from the attached reference, with recipient Pix, itemized amounts and highlights.
 - [x] Add print preview and PDF export to both receipt workflows; verify calculations, isolated UI and decoded PDF QR codes.
-- [ ] Verify saving and readback in an authenticated real flow — blocked because test-user session creation was declined.
+- [x] Verify banking registration and receipt saving/readback in an authenticated real flow using the temporary test account granted for standalone receipts.
 - [x] Mask the payer CPF/CNPJ on the boleto (preview, print and PDF) with "*" and the correct label.
 - [x] Apply the selected structured A4 boleto layout and verify preview, PDF download and printing.
 - [x] Compact entity card and reorganize shared entry fields.
