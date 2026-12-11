@@ -59,8 +59,8 @@
 .receipt-stars { overflow-wrap: anywhere; }
 .receipt-itemization { margin: 7px 0; }
 .receipt-container h2 { font-size: 11px; font-weight: 700; letter-spacing: 0.025em; color: hsl(var(--receipt-muted)); margin: 0 0 5px; }
-.receipt-container table { border-collapse: collapse; width: 100%; font-size: 11px; line-height: 1.3; table-layout: fixed; }
-.receipt-container th, .receipt-container td { border: 1px solid hsl(var(--receipt-rule)); padding: 4px 5px; text-align: left; overflow-wrap: anywhere; }
+.receipt-container table { border-collapse: collapse; width: 100%; color: hsl(var(--receipt-ink)); font-size: 11px; line-height: 1.3; table-layout: fixed; }
+.receipt-container th, .receipt-container td { border: 1px solid hsl(var(--receipt-rule)); padding: 4px 5px; color: hsl(var(--receipt-ink)); text-align: left; overflow-wrap: anywhere; }
 .receipt-container th { background: hsl(var(--receipt-gray)); font-weight: 700; }
 .receipt-container td small { display: block; }
 .receipt-itemization th:nth-child(1) { width: 20%; }

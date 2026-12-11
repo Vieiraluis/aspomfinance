@@ -32,7 +32,7 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
     try {
       await waitReceiptAssets(root);
       const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
-      const pdf = new JsPDF({ format: [210, 140], orientation: 'landscape', unit: 'mm' });
+      const pdf = new JsPDF({ format: [RECEIPT_PAGE.widthMm, RECEIPT_PAGE.heightMm], orientation: 'landscape', unit: 'mm' });
       const sheets = Array.from(root.querySelectorAll<HTMLElement>('.receipt-container'));
       const logo = root.querySelector<HTMLImageElement>('.receipt-default-logo');
       let printLogo = '';
@@ -48,23 +48,15 @@ export function ReceiptExportActions({ printRef, receipts, settings, onPrint }: 
             doc.querySelectorAll<HTMLElement>('.receipt-container th, .receipt-container td, .receipt-title-row small, .receipt-field > span').forEach(el => { el.style.lineHeight = '1.8'; });
             if (printLogo) doc.querySelectorAll<HTMLImageElement>('.receipt-default-logo').forEach(img => { img.src = printLogo; img.style.filter = 'none'; });
             doc.querySelectorAll<HTMLElement>('.receipt-container').forEach(sheet => {
+              const viewport = sheet.querySelector<HTMLElement>('.receipt-viewport');
               const content = sheet.querySelector<HTMLElement>('.receipt-content');
-              if (!content) return;
-              let scale = 1;
-              sheet.style.setProperty('--receipt-scale', '1');
-              for (let attempt = 0; attempt < 8; attempt++) {
-                const height = content.getBoundingClientRect().height;
-                if (height <= sheet.clientHeight + 0.5) break;
-                scale *= sheet.clientHeight / height;
-                sheet.style.setProperty('--receipt-scale', String(scale));
-              }
+              if (viewport && content) fitReceiptContent(viewport, content);
             });
           },
         });
         if (i > 0) pdf.addPage();
-        const width = Math.min(210, 140 * canvas.width / canvas.height);
-        const height = width * canvas.height / canvas.width;
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (210 - width) / 2, (140 - height) / 2, width, height);
+        const { x, y, width, height } = getReceiptPdfPlacement(canvas.width, canvas.height);
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', x, y, width, height);
       }
       pdf.save(`Recibo_${receipts.length === 1 ? receipts[0].receiptNumber : 'lote'}.pdf`);
     } catch (error) {
