@@ -34,18 +34,21 @@
 .receipt-container h1, .receipt-container h2, .receipt-title-row { font-family: 'Sora', 'Manrope', Arial, sans-serif; }
 .receipt-income { --receipt-highlight: var(--receipt-income); --receipt-accent: var(--receipt-income-rule); }
 .receipt-payment { --receipt-highlight: var(--receipt-payment); --receipt-accent: var(--receipt-payment-rule); }
-.receipt-header { display: grid; grid-template-columns: 34mm minmax(0, 1fr); min-height: 30mm; border-bottom: 2.5px solid hsl(var(--receipt-accent)); }
-.receipt-logo { width: 34mm; height: 30mm; padding: 1.5mm; background: hsl(var(--receipt-ink)); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 0 0 var(--receipt-inner-radius) 0; }
+.receipt-header { display: grid; grid-template-columns: 40mm minmax(0, 1fr); min-height: 34mm; border-bottom: 2.5px solid hsl(var(--receipt-accent)); }
+.receipt-logo { width: 40mm; height: 34mm; padding: 1mm; background: hsl(var(--receipt-ink)); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 0 0 var(--receipt-inner-radius) 0; }
 .receipt-logo img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; }
 .receipt-logo img.receipt-default-logo { filter: grayscale(1) brightness(4); }
 .receipt-company { min-width: 0; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; }
-.receipt-company h1 { width: 100%; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: 0; text-align: justify; text-align-last: center; overflow-wrap: anywhere; }
-.receipt-company-details { width: 100%; display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px 14px; font-size: 13px; font-weight: 700; line-height: 1.3; text-align: justify; text-align-last: center; overflow-wrap: anywhere; }
-.receipt-company-details b { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; display: block; color: hsl(var(--receipt-muted)); }
+.receipt-company h1 { width: 100%; font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: 0; text-align: justify; text-align-last: center; overflow-wrap: anywhere; }
+.receipt-company-details { width: 100%; display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px 18px; font-size: 16px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.receipt-company-left, .receipt-company-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.receipt-company-left { text-align: left; }
+.receipt-company-right { text-align: right; }
+.receipt-company-details b { font-size: 12px; font-weight: 800; letter-spacing: 0; display: block; color: hsl(var(--receipt-muted)); }
 .receipt-title-row { display: grid; grid-template-columns: 1fr .8fr 1fr; border: 2.5px solid hsl(var(--receipt-accent)); border-radius: var(--receipt-inner-radius); overflow: hidden; align-items: stretch; text-align: center; }
 .receipt-title-row > * { padding: 8px 10px; border-right: 2px solid hsl(var(--receipt-rule)); display: flex; flex-direction: column; justify-content: center; }
 .receipt-title-row > :last-child { border: 0; }
-.receipt-title-row > strong { font-size: 21px; font-weight: 800; letter-spacing: 0; }
+.receipt-title-row > strong { font-size: 38px; font-weight: 800; line-height: 1.1; letter-spacing: 0; }
 .receipt-title-row div strong { font-size: 30px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .receipt-title-row small { color: hsl(var(--receipt-muted)); font-size: 13px; font-weight: 800; letter-spacing: 0.05em; }
 .receipt-highlight { background: hsl(var(--receipt-highlight)); }

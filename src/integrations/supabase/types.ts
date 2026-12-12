@@ -1503,6 +1503,40 @@ export type Database = {
           },
         ]
       }
+      saved_account_receipts: {
+        Row: {
+          account_ids: string[]
+          account_type: string
+          created_at: string
+          id: string
+          receipt_data: NonNullable<Json>
+          receipt_number: string
+          settings_snapshot: Json | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_ids: string[]
+          account_type: string
+          created_at?: string
+          id?: string
+          receipt_data: NonNullable<Json>
+          receipt_number: string
+          settings_snapshot?: Json | null
+          user_id: string
+        }
+        Update: {
+          account_ids?: string[]
+          account_type?: string
+          created_at?: string
+          id?: string
+          receipt_data?: NonNullable<Json>
+          receipt_number?: string
+          settings_snapshot?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       standalone_receipts: {
         Row: {
           account_type: string

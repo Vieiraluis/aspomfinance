@@ -74,13 +74,13 @@ const SingleReceipt = ({ receipt, settings }: { receipt: ReceiptData; settings?:
         <div className="receipt-company">
           <h1>{company}</h1>
           <div className="receipt-company-details">
-            <span><b>CNPJ/CPF</b> {companyDoc || '—'}</span><span><b>TELEFONE</b> {settings?.company_phone || '—'}</span>
-            <span><b>ENDEREÇO</b> {settings?.company_address || '—'}</span><span><b>E-MAIL</b> {settings?.company_email || '—'}</span>
+            <div className="receipt-company-left"><span><b>ENDEREÇO</b> {settings?.company_address?.replace(/\s*[,•–-]?\s*(CEP\s*:?)?\s*\d{2}\.?\d{3}-?\d{3}\s*$/i, '') || '—'} · CEP 20.751-003</span><span><b>CNPJ/CPF</b> {companyDoc || '—'}</span></div>
+            <div className="receipt-company-right"><span><b>TELEFONE</b> {settings?.company_phone || '—'}</span><span><b>E-MAIL</b> {settings?.company_email || '—'}</span></div>
           </div>
         </div>
       </header>
       {settings?.header_text && <p className="receipt-extra">{settings.header_text}</p>}
-      <div className="receipt-title-row"><strong>RECIBO DE {isPayable ? 'PAGAMENTO' : 'RECEBIMENTO'}</strong><div><small>Nº</small><strong>{receipt.receiptNumber}</strong></div><div className="receipt-highlight"><small>VALOR</small><strong>{formatCurrency(receipt.amount)}</strong></div></div>
+      <div className="receipt-title-row"><strong className="receipt-highlight">RECIBO</strong><div><small>Nº</small><strong>{receipt.receiptNumber}</strong></div><div className="receipt-highlight"><small>VALOR</small><strong>{formatCurrency(receipt.amount)}</strong></div></div>
       <div className="receipt-body">
         <div className="receipt-field receipt-highlight"><b>Recebi(emos) de:</b><span>{payer}</span></div>
         <div className="receipt-field receipt-highlight"><b>A importância de:</b><span className="receipt-words"><i>({numberToWords(receipt.amount).toLocaleLowerCase('pt-BR')})</i><span className="receipt-stars"> * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *</span></span></div>

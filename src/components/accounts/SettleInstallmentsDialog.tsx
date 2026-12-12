@@ -35,6 +35,7 @@ import { format } from 'date-fns';
 import { Loader2, Printer, Wallet } from 'lucide-react';
 import { receiptItems, receiptPix } from '@/lib/receiptPix';
 import { ReceiptExportActions, waitReceiptAssets } from '@/components/receipts/ReceiptExportActions';
+import { SavedReceiptActions } from '@/components/receipts/SavedReceiptActions';
 
 interface SettleInstallmentsDialogProps {
   open: boolean;
@@ -349,6 +350,7 @@ export const SettleInstallmentsDialog = ({
                 Fechar
               </Button>
               <ReceiptExportActions printRef={printRef} receipts={[receipt]} settings={settings} onPrint={() => handlePrint()} />
+              <SavedReceiptActions key={receipt.receiptNumber} type={isPayable ? 'payable' : 'receivable'} receipts={[receipt]} settings={settings} accountIds={accounts.map(a => a.id)} />
             </div>
           </div>
         )}

@@ -6,6 +6,7 @@ import { AccountRowActions } from '@/components/accounts/AccountRowActions';
 import { EditAccountDialog } from '@/components/accounts/EditAccountDialog';
 import { FinancialActionsMenu } from '@/components/accounts/FinancialActionsMenu';
 import { ReceiptDialog } from '@/components/receipts/ReceiptDialog';
+import { SavedReceiptActions } from '@/components/receipts/SavedReceiptActions';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -284,6 +285,7 @@ export function FinancialAccountsList({ type }: FinancialAccountsListProps) {
           </section>
         </div>
 
+        <div className="flex justify-end"><SavedReceiptActions type={type} /></div>
         <EditAccountDialog
           account={editingAccount}
           open={isEditOpen}

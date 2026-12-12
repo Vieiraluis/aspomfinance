@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { format } from 'date-fns';
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Eye, FileText, Loader2, Plus, Save, Search, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Eye, FileText, Loader2, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ import { restoreStandaloneReceipt } from '@/lib/standaloneReceipt';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { Payment, paymentMethodLabels } from '@/types/financial';
 import { toast } from '@/hooks/use-toast';
+import { useDeleteReceipt } from '@/hooks/useSavedAccountReceipts';
 
 export default function StandaloneReceipts() {
   const [type, setType] = useState<'payable' | 'receivable' | null>(null);
@@ -36,12 +37,13 @@ export default function StandaloneReceipts() {
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(0);
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
-  const [opened, setOpened] = useState<{ receipt: ReceiptData; settings: ReceiptSettings | null; notes: string } | null>(null);
+  const [opened, setOpened] = useState<{ id: string; receipt: ReceiptData; settings: ReceiptSettings | null; notes: string } | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
   const { data: entities = [], isLoading: entitiesLoading } = useSuppliers();
   const { settings, isLoading: settingsLoading } = useReceiptSettings();
   const history = useStandaloneReceipts(search, filter, page);
   const save = useSaveStandaloneReceipt();
+  const remove = useDeleteReceipt('standalone_receipts');
   const entity = entities.find(item => item.id === entityId);
   const print = useReactToPrint({ contentRef: printRef, documentTitle: `Recibo_${opened?.receipt.receiptNumber || ''}`, onBeforePrint: async () => { if (printRef.current) await waitReceiptAssets(printRef.current); } });
   const reset = () => {
@@ -49,7 +51,7 @@ export default function StandaloneReceipts() {
     setDocumentNumber(''); setNotes(''); setMethod('pix'); setDate(format(new Date(), 'yyyy-MM-dd')); setRequestId(crypto.randomUUID());
   };
   const openSaved = (row: NonNullable<typeof history.data>['rows'][number]) => {
-    setOpened({ receipt: restoreStandaloneReceipt(row.receipt_data), settings: row.settings_snapshot as unknown as ReceiptSettings | null, notes: row.notes });
+    setOpened({ id: row.id, receipt: restoreStandaloneReceipt(row.receipt_data), settings: row.settings_snapshot as unknown as ReceiptSettings | null, notes: row.notes });
   };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -59,6 +61,11 @@ export default function StandaloneReceipts() {
       openSaved(row); setCreating(false); setPage(0);
       toast({ title: 'Recibo avulso salvo', description: row.receipt_number });
     } catch (error) { toast({ title: 'Não foi possível salvar', description: error instanceof Error ? error.message : 'Confira os dados e tente novamente.', variant: 'destructive' }); }
+  };
+  const deleteOpened = async () => {
+    if (!opened || !window.confirm('Excluir este recibo avulso? Esta ação não pode ser desfeita.')) return;
+    try { await remove.mutateAsync(opened.id); setOpened(null); setPage(0); toast({ title: 'Recibo excluído' }); }
+    catch (error) { toast({ title: 'Não foi possível excluir', description: error instanceof Error ? error.message : 'Tente novamente.', variant: 'destructive' }); }
   };
   return <MainLayout>
     <div className="mx-auto max-w-6xl space-y-5">
@@ -98,6 +105,6 @@ export default function StandaloneReceipts() {
         </>}
       </section>
     </div>
-    <Dialog open={!!opened} onOpenChange={value => { if (!value) setOpened(null); }}><DialogContent className="flex h-[92vh] w-[96vw] max-w-[1000px] flex-col overflow-hidden"><DialogHeader><DialogTitle>Recibo avulso {opened?.receipt.receiptNumber}</DialogTitle><DialogDescription>{opened?.receipt.accountType === 'payable' ? 'Pagamento' : 'Recebimento'} · {opened?.receipt.receiverName}</DialogDescription></DialogHeader>{opened && <><div className="min-h-0 flex-1 overflow-auto border border-border bg-muted"><PrintableReceipt ref={printRef} receipts={[opened.receipt]} settings={opened.settings} /></div>{opened.notes && <p className="max-h-16 shrink-0 overflow-auto whitespace-pre-wrap text-xs text-muted-foreground">Observações: {opened.notes}</p>}<div className="flex shrink-0 flex-wrap justify-end gap-2"><ReceiptExportActions printRef={printRef} receipts={[opened.receipt]} settings={opened.settings} onPrint={() => print()} /></div></>}</DialogContent></Dialog>
+    <Dialog open={!!opened} onOpenChange={value => { if (!value) setOpened(null); }}><DialogContent className="flex h-[92vh] w-[96vw] max-w-[1000px] flex-col overflow-hidden"><DialogHeader><DialogTitle>Recibo avulso {opened?.receipt.receiptNumber}</DialogTitle><DialogDescription>{opened?.receipt.accountType === 'payable' ? 'Pagamento' : 'Recebimento'} · {opened?.receipt.receiverName}</DialogDescription></DialogHeader>{opened && <><div className="min-h-0 flex-1 overflow-auto border border-border bg-muted"><PrintableReceipt ref={printRef} receipts={[opened.receipt]} settings={opened.settings} /></div>{opened.notes && <p className="max-h-16 shrink-0 overflow-auto whitespace-pre-wrap text-xs text-muted-foreground">Observações: {opened.notes}</p>}<div className="flex shrink-0 flex-wrap justify-end gap-2"><Button variant="destructive" disabled={remove.isPending} onClick={deleteOpened} className="gap-2"><Trash2 className="h-4 w-4" />Excluir recibo</Button><ReceiptExportActions printRef={printRef} receipts={[opened.receipt]} settings={opened.settings} onPrint={() => print()} /></div></>}</DialogContent></Dialog>
   </MainLayout>;
 }

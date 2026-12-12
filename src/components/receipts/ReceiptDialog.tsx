@@ -25,6 +25,7 @@ import { cleanReceiptDescription } from '@/lib/settlement';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { receiptItems, receiptPix } from '@/lib/receiptPix';
 import { ReceiptExportActions, waitReceiptAssets } from './ReceiptExportActions';
+import { SavedReceiptActions } from './SavedReceiptActions';
 
 interface ReceiptDialogProps {
   open: boolean;
@@ -242,6 +243,7 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
             </div>
             
             <div className="flex justify-end gap-3 pt-4">
+              <SavedReceiptActions type={accounts[0]?.type || 'receivable'} />
               <Button variant="outline" onClick={handleClose}>
                 Cancelar
               </Button>
@@ -276,6 +278,7 @@ export const ReceiptDialog: React.FC<ReceiptDialogProps> = ({
                 Fechar
               </Button>
               <ReceiptExportActions printRef={printRef} receipts={receipts} settings={settings} onPrint={() => handlePrint()} />
+              <SavedReceiptActions key={receipts.map(r => r.receiptNumber).join('-')} type={accounts[0]?.type || 'receivable'} receipts={receipts} settings={settings} accountIds={accounts.map(a => a.id)} />
             </div>
           </div>
         )}
