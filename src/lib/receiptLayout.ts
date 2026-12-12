@@ -11,17 +11,24 @@ export const RECEIPT_CONTENT = {
 
 /** Fit only vertically, using one uniform scale so text and images keep their proportions. */
 export function fitReceiptContent(viewport: HTMLElement, content: HTMLElement) {
-  const availableHeight = viewport.clientHeight;
+  const availableHeight = viewport.getBoundingClientRect?.().height || viewport.clientHeight;
   if (!availableHeight) return;
 
-  let scale = 1;
   content.style.setProperty('--receipt-scale', '1');
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    const renderedHeight = content.scrollHeight * scale;
-    if (renderedHeight <= availableHeight + 0.5) break;
-    scale *= availableHeight / renderedHeight;
+  const renderedHeight = (scale: number) => content.getBoundingClientRect?.().height ?? content.scrollHeight * scale;
+  if (renderedHeight(1) <= availableHeight) return;
+
+  // Reflow at each candidate width, rather than retaining an unnecessarily small
+  // first estimate after the wider content has freed up vertical space.
+  let lower = 0;
+  let upper = 1;
+  for (let attempt = 0; attempt < 28; attempt += 1) {
+    const scale = (lower + upper) / 2;
     content.style.setProperty('--receipt-scale', String(scale));
+    if (renderedHeight(scale) <= availableHeight) lower = scale;
+    else upper = scale;
   }
+  content.style.setProperty('--receipt-scale', String(lower));
 }
 
 /** Center a rendered sheet on the PDF page without stretching either axis. */

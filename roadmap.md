@@ -1,4 +1,5 @@
 # Financial entry adjustments
+- [x] Verify larger receipt fonts, stronger justified header and rounded document borders in an authenticated saved receipt preview and one-page 210 × 140 mm PDF; preserve safe margins and maximize fitted text size.
 - [x] Standardize all receipts on a 210 × 140 mm landscape sheet with 7 mm safe margins, proportional images and a more prominent modern header and typography.
 - [x] Verify Chrome print output, PDF dimensions, one-page output and proportional image placement for itemized and standalone receipts.
 - [x] Add standalone receipts under Financeiro with initial payment/receipt choice, linked entity registration and complete persisted snapshots.
